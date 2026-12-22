@@ -949,8 +949,8 @@ def test_a_malformed_wrapper_is_left_whole_for_the_core(wire):
 def test_codec_router_contract():
     """The core's router is private API, and this is the tripwire for that.
 
-    `codec` imports `pytypehint.validation.value_branch` and the dependency is
-    pinned to an exact version because of it. These are the answers the codec
+    `codec` imports `pytypehint.validation.value_branch` and the dependency
+    stays within one minor version because of it. These are the answers the codec
     relies on: if a future core changes any of them, this fails before a store
     writes a `$type` naming a branch that does not hold the value.
     """

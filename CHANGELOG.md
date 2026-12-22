@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.2 - 2026-12-22
+
+### Changed
+
+- `pytypehint` is accepted in any 1.3 version instead of only 1.3.0, so this
+  library installs next to others that use it. It stays within 1.3 because the
+  store uses a part of it that is not public. The file format and the
+  fingerprints are unchanged.
+
 ## 1.1.1 - 2026-11-25
 
 ### Fixed

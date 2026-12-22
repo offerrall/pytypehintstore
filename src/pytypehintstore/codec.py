@@ -12,8 +12,8 @@ Nothing here validates. What this writes, the core judges.
 
 from pytypehint import Date, EnumShape, List, Struct, Time
 
-# The core's own router, which is not public API. The dependency is pinned to an
-# exact version because of this line: it is the one place a move in the core
+# The core's own router, which is not public API. The dependency stays within
+# one minor version because of this line: it is the one place a move in the core
 # reaches the store silently, and `test_codec_router_contract` is what turns that
 # into a failing test instead of a wrong file.
 from pytypehint.validation import value_branch
