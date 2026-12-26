@@ -68,7 +68,9 @@ from pytypehint import (
 )
 from pytypehint.validation import check_options_value, value_branch
 from pytypehintstore import store_of
-from pytypehintstore.codec import encode
+from pytypehint import Struct
+
+encode = Struct.encode
 from pytypehintstore.fingerprint import fingerprint
 
 # How much of the campaign runs here. The whole file stays inside a minute on a

@@ -45,7 +45,9 @@ from pytypehint import (Choices, Description, Extra, IsPassword, Label, Max,
                         Step, struct_of)
 
 from pytypehintstore import store_of
-from pytypehintstore.codec import encode
+from pytypehint import Struct
+
+encode = Struct.encode
 from pytypehintstore.fingerprint import fingerprint
 
 # Long enough that a thread still inside it is hung rather than slow.

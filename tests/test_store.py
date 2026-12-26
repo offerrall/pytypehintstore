@@ -357,25 +357,11 @@ def test_a_row_mutated_through_get_is_seen_by_the_next_read(store):
     assert store.all() == [(row_id, stored)]
 
 
-def test_add_stores_transport_text_where_a_date_belongs_instead_of_refusing_it(
-        open_store, store_dir):
-    """A field of the wrong Python type whose value is valid transport is taken.
-
-    A row is accepted by the round trip it will make anyway — encoded to the
-    transport, decoded, rebuilt — and the decode reads ISO text standing under a
-    `date` as the date it names. The schema is handed a real date and has
-    nothing left to refuse, so the round trip rewrites the field rather than
-    rejecting it. Catching this would take a second validator run over the
-    caller's own instance, which is the one thing the design rules out.
-    """
+def test_add_refuses_text_in_a_date_field(open_store, store_dir):
     store = open_store(Delivery, store_dir, debounce=QUIET)
-
-    row_id = store.add(Delivery(label="parcel", due="2026-08-01"))
-
-    stored = store.get(row_id)
-
-    assert type(stored.due) is date
-    assert stored == Delivery(label="parcel", due=date(2026, 8, 1))
+    with pytest.raises(SchemaTypeError, match="due: expected date, got str"):
+        store.add(Delivery(label="parcel", due="2026-08-01"))
+    assert not store.all()
 
 
 # ---- what a row has to be --------------------------------------------------

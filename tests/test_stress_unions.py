@@ -35,9 +35,11 @@ from pathlib import Path
 
 import pytest
 
-from pytypehint import SchemaTypeError, struct_of
+from pytypehint import SchemaTypeError, SchemaValueError, struct_of
 from pytypehintstore import StoreLoadError
-from pytypehintstore.codec import encode
+from pytypehint import Struct
+
+encode = Struct.encode
 
 # --------------------------------------------------------------------------
 # helpers
@@ -603,15 +605,9 @@ def test_two_dataclasses_with_the_same_field_names_route_by_exact_type(
 
 
 def test_a_list_mixing_both_dataclasses_is_refused_by_add(open_store, store_dir):
-    # No branch holds both, so the core's router names none and the list travels
-    # unwrapped for the core to judge — where two list options share the `list`
-    # transport, an unwrapped one is exactly what it asks a discriminator for.
-    # The encoder used to name the first branch instead and be refused an item
-    # at a time; either way the row is refused in front of the caller and
-    # nothing reaches the file, which is the property under test.
     store = open_store(TwinLists, store_dir, debounce=0)
 
-    with pytest.raises(SchemaTypeError, match="ambiguous list"):
+    with pytest.raises(SchemaValueError, match="matches no option"):
         store.add(TwinLists(v=[Shaped(1, "a"), Twinned("1", "b")]))
 
     assert len(store) == 0
@@ -867,14 +863,9 @@ def test_int_and_float_keep_their_exact_python_type_through_the_store(
     # The sign of a negative zero is data too, and json keeps it.
     minus_zero = reopened[3].v
     assert type(minus_zero) is float and math.copysign(1.0, minus_zero) == -1.0
-    assert rows[3]["v"] == -0.0 and math.copysign(1.0, rows[3]["v"]) == -1.0
-    # -0 is the int 0 and travels as one; the store invents no float for it.
-    assert type(reopened[1].v) is int and rows[1]["v"] == 0
-
-    # An int option beside the float one means no wire collision at all: the
-    # numbers travel bare, and json's own spelling is the discriminator.
-    assert rows[0]["v"] == 0 and rows[2]["v"] == 0.0
-    assert "$type" not in json.dumps(rows[5])
+    assert math.copysign(1.0, rows[3]["v"]["$value"]) == -1.0
+    for row, value in zip(rows, values):
+        assert row["v"] == {"$type": type(value).__name__, "$value": value}
 
 
 def test_a_hand_written_whole_number_reads_as_int_when_int_is_an_option(
@@ -909,9 +900,7 @@ def test_list_of_int_and_list_of_float_are_settled_by_their_items(
 def test_a_list_mixing_int_and_float_is_refused_by_add(open_store, store_dir):
     store = open_store(NumberLists, store_dir, debounce=0)
 
-    # As above: no branch accepts a list holding both, so it goes unwrapped and
-    # the core asks for the discriminator it needs.
-    with pytest.raises(SchemaTypeError, match="ambiguous list"):
+    with pytest.raises(SchemaValueError, match="matches no option"):
         store.add(NumberLists(v=[1, 2.0]))
 
     assert len(store) == 0

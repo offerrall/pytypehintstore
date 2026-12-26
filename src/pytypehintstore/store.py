@@ -15,7 +15,6 @@ from pathlib import Path
 
 from pytypehint import SchemaTypeError, SchemaValueError, struct_of
 
-from pytypehintstore.codec import encode
 from pytypehintstore.errors import StoreError, StoreLoadError
 from pytypehintstore.fingerprint import fingerprint
 from pytypehintstore.lockfile import acquire, release
@@ -196,7 +195,7 @@ class Store:
         return _with_headroom(_HEADROOM, lambda: self._round_trip(obj))
 
     def _round_trip(self, obj) -> tuple[object, object]:
-        row = encode(self._schema, obj)
+        row = self._schema.encode(obj)
         built = self._schema.build(self._schema.decode(row))
 
         # The core has accepted the row; what remains is whether the file can
@@ -364,7 +363,7 @@ class Store:
 
             built = self._build(row_id, row)
             self._rows[row_id] = built
-            self._wire[row_id] = encode(self._schema, built)
+            self._wire[row_id] = self._schema.encode(built)
 
         highest = max(self._rows, default=0)
         stored = payload.get("next_id")

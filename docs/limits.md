@@ -23,9 +23,10 @@
   or `"2026-W01-1"`; a file holding one of those is refused at load with the
   core's own message rather than read and rewritten behind your back. Write the
   canonical form.
-- **A wrong Python type whose text is valid transport is rewritten, not
-  refused.** With a field `due: date`, `Task(due="2026-08-01")` is accepted and
-  the row ends up holding `date(2026, 8, 1)`.
+- Use actual Python values on writes. A string supplied to a date field raises
+  an error even if the same text would decode from a file.
+- A datetime preserves microseconds and an optional UTC offset in whole minutes.
+  Named timezone identity and fold are lost. Raw dictionary fields are unsupported.
 - **`get()` and `all()` hand back the store's own rows, not copies.** Mutating
   what you get reaches inside, unvalidated. Build a new instance and `put` it.
 - **The debounce has no ceiling.** Writes arriving faster than `debounce` keep

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0
+
+- Use PyTypeHint 1.4 for both directions of the storage contract. Remove the local encoder and private routing dependency.
+- Persist datetimes and tuples of typed values. Pass real Python values to add and put. A string supplied in place of a date now raises a type error.
+- Numeric unions now write an explicit type tag. Existing bare integer and float values remain readable.
+
 ## 1.1.2 - 2026-12-22
 
 ### Changed

@@ -30,7 +30,9 @@ import pytest
 from pytypehint import SchemaTypeError, SchemaValueError, struct_of
 
 from pytypehintstore import StoreLoadError, store_of
-from pytypehintstore.codec import encode
+from pytypehint import Struct
+
+encode = Struct.encode
 
 
 # ---- the shapes ------------------------------------------------------------

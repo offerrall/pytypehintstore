@@ -98,3 +98,11 @@ Which option gets named is not the store's opinion. Writing asks the core's own
 router, the one validation itself uses, so the branch the file names and the
 branch the schema would pick are the same answer to the same question. Reading
 back is the core's outright: `schema.decode`.
+
+## Timestamps and numeric unions in 2.0
+
+A datetime is ISO text such as `2026-01-31T12:30:00.123456+01:00`.
+The offset is optional. Only the numeric offset is stored.
+The public PyTypeHint encoder handles tuples, dates and nested values.
+For `int | float`, writes carry a discriminator such as
+`{"$type":"float","$value":3.0}`. Bare numbers in older files remain readable.

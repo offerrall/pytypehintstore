@@ -1,6 +1,6 @@
 """The transport: what the file carries, and what comes back out of it.
 
-`pytypehintstore/codec.py` writes a row the way an HTTP client would send it —
+`Struct.encode` writes a row the way an HTTP client would send it —
 ISO text for a date or a time, the member NAME for an enum, an object for a
 nested dataclass — and on the way back converts only where the shape is the one
 possible reading. Anything ambiguous travels intact so the core rejects it in the
@@ -509,13 +509,13 @@ def test_an_int_or_str_travels_without_a_wrapper(
     assert rows_of(store.path)["1"]["value"] == value
 
 
-def test_an_int_or_float_keeps_its_python_type_without_a_wrapper(
+def test_numeric_unions_name_their_python_types(
         open_store, store_dir, rows_of):
     store = _stored(open_store, Amount, store_dir, Amount(3), Amount(3.0))
 
     assert [type(row.value) for row in _rows(store)] == [int, float]
-    assert type(rows_of(store.path)["1"]["value"]) is int
-    assert type(rows_of(store.path)["2"]["value"]) is float
+    assert rows_of(store.path)["1"]["value"] == {"$type": "int", "$value": 3}
+    assert rows_of(store.path)["2"]["value"] == {"$type": "float", "$value": 3.0}
 
 
 def test_a_hand_written_int_under_int_or_float_stays_an_int(
@@ -947,38 +947,13 @@ def test_a_malformed_wrapper_is_left_whole_for_the_core(wire):
 
 
 def test_codec_router_contract():
-    """The core's router is private API, and this is the tripwire for that.
-
-    `codec` imports `pytypehint.validation.value_branch` and the dependency
-    stays within one minor version because of it. These are the answers the codec
-    relies on: if a future core changes any of them, this fails before a store
-    writes a `$type` naming a branch that does not hold the value.
-    """
-    from pytypehint.validation import value_branch
-
-    # Two list options separated by a limit rather than by item type: the router
-    # reads the limit, which is the whole reason the codec stopped routing.
-    limited = struct_of(Narrow).fields[0].shape
-    assert value_branch(limited, ["ab"]).option_id() == "list[str | int]"
-    assert value_branch(limited, ["a"]).option_id() == "list[str]"
-
-    # The empty list satisfies whichever option does not demand items.
-    Row = make_dataclass("RouterContractRow",
-                         [("f", Union[Annotated[list[str], Min(1)], list[int]])])
-    empty = struct_of(Row).fields[0].shape
-    assert value_branch(empty, []).option_id() == "list[int]"
-
-    # A scalar slot answers by exact runtime type, and bool is not int.
-    Mixed = make_dataclass("RouterScalarRow", [("f", Union[int, str, bool])])
-    scalars = struct_of(Mixed).fields[0].shape
-    assert value_branch(scalars, 1).option_id() == "int"
-    assert value_branch(scalars, True).option_id() == "bool"
-    assert value_branch(scalars, "a").option_id() == "str"
-
-    # No option accepts it: None is the answer, and the codec reads that as
-    # "travel intact and let the core say so".
-    assert value_branch(limited, [object()]) is None
-    assert value_branch(scalars, 1.5) is None
+    """The public encoder chooses the list variant using its constraints."""
+    schema = struct_of(Narrow)
+    key = schema.fields[0].name
+    for data, tag in [(["ab"], "list[str | int]"), (["a"], "list[str]")]:
+        wire = schema.encode(Narrow(data))
+        assert wire[key]["$type"] == tag
+        assert schema.build(schema.decode(wire)) == Narrow(data)
 
 
 # ------------------------------------------------------------ notation atoms
@@ -1006,3 +981,29 @@ def test_a_file_written_for_the_plain_dataclass_loads_under_the_notation_atoms(
     store = open_store(Noted, store_dir, debounce=0)
 
     assert _rows(store) == [Noted(name="Ada", secret="hunter2", size=4)]
+
+
+def test_timestamps_survive_reopening(open_store, store_dir):
+    from datetime import datetime, timezone, timedelta
+    from pytypehint import immutable
+
+    @immutable
+    class Events:
+        times: tuple[datetime, ...]
+        last: datetime | str
+
+    naive = datetime(2026, 12, 26, 13, 45, 59, 123456)
+    aware = naive.replace(tzinfo=timezone(timedelta(hours=5, minutes=30)))
+    rows = [Events(times=(naive, aware), last=last) for last in (aware, aware.isoformat())]
+    db = open_store(Events, store_dir, debounce=0)
+    ids = [db.add(row) for row in rows]
+    db.close()
+    db = open_store(Events, store_dir, debounce=0)
+    assert [db.get(i) for i in ids] == rows
+    assert db.get(ids[0]).last.isoformat() == aware.isoformat()
+
+
+def test_free_form_mapping_is_not_a_stored_field(tmp_path):
+    from pytypehintstore import store_of
+    with pytest.raises(TypeError, match="unsupported type"):
+        store_of(make_dataclass("FreeForm", [("data", dict)]), tmp_path)

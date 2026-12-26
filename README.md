@@ -37,3 +37,9 @@ The full documentation is at https://offerrall.github.io/pytypehintstore/.
 - [The lock](https://offerrall.github.io/pytypehintstore/lock/): one process per store, and how orphaned lockfiles are taken over.
 - [API](https://offerrall.github.io/pytypehintstore/api/): `store_of`, its methods and its exceptions.
 - [Limits](https://offerrall.github.io/pytypehintstore/limits/): what the store does not do, stated plainly.
+
+## Upgrading to 2.0
+
+Use PyTypeHint 1.4 or newer. Typed rows can now contain datetimes and tuples
+of timestamps. Use Python values in add and put, including actual date objects.
+See [the file format](docs/file.md) for numeric union tags and timezone handling.

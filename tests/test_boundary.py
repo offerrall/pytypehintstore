@@ -49,7 +49,7 @@ def private_reads(tree):
 def test_the_package_is_not_empty_so_this_test_can_fail():
     """A scan of nothing passes; this says there was something to scan."""
     assert {path.name for path in MODULES} >= {
-        "store.py", "codec.py", "lockfile.py", "errors.py", "fingerprint.py"}
+        "store.py", "lockfile.py", "errors.py", "fingerprint.py"}
 
 
 @pytest.mark.parametrize("module", MODULES, ids=lambda path: path.name)
