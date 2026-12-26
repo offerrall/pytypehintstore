@@ -62,3 +62,9 @@ shape [pytypehintweb](https://offerrall.github.io/pytypehintweb/) forms speak,
 which makes a store the small persistence a
 [func-to-web](https://offerrall.github.io/func-to-web/) app usually wants,
 without adding a database to it.
+
+## Upgrading to 2.0
+
+Use PyTypeHint 1.4 or newer. Typed rows can now contain datetimes and tuples
+of timestamps. Use Python values in add and put, including actual date objects.
+See [the file format](file.md) for numeric union tags and timezone handling.

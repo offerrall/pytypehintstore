@@ -1,6 +1,10 @@
 # Changelog
 
-## 2.0.0
+## 2.0.1 - 2026-12-26
+
+- Include the 2.0 upgrade notes in the documentation overview.
+
+## 2.0.0 - 2026-12-26
 
 - Use PyTypeHint 1.4 for both directions of the storage contract. Remove the local encoder and private routing dependency.
 - Persist datetimes and tuples of typed values. Pass real Python values to add and put. A string supplied in place of a date now raises a type error.
