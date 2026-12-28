@@ -28,7 +28,7 @@ from typing import Annotated, Literal
 
 import pytest
 
-from pytypehint import Choices, FileHint, Max, Min, MultipleOf, Pattern, struct_of
+from pytypehint import Choices, FileHint, Max, Min, MultipleOf, Pattern, SchemaValueError, struct_of
 from pytypehintstore import StoreLoadError
 from pytypehintstore.lockfile import alive
 from shared import Task
@@ -162,6 +162,39 @@ def task_file(file_of, store_dir):
 def attachment_file(file_of, store_dir):
     """The file `Attachment` lands on, in that same directory."""
     return file_of(Attachment, store_dir)
+
+
+def test_put_many_keeps_ids_and_publishes_all_replacements_together(open_store, store_dir):
+    store = open_store(Task, store_dir)
+    first, second = store.add(Task("old")), store.add(Task("old"))
+    third = store.add(Task("untouched"))
+    store.put_many({second: Task("b"), first: Task("a")})
+    expected = [(first, Task("a")), (second, Task("b")), (third, Task("untouched"))]
+    assert store.all() == expected
+    store.close()
+    reopened = open_store(Task, store_dir)
+    assert reopened.all() == expected
+    assert reopened.add(Task("next")) == third + 1
+
+
+@pytest.mark.parametrize("last, error", [({2: Task("")}, SchemaValueError), ({3: Task("missing")}, KeyError)])
+def test_put_many_rejects_the_whole_batch_even_with_a_pending_write(open_store, store_dir, last, error):
+    store = open_store(Task, store_dir, debounce=30)
+    store.add(Task("one"))
+    store.add(Task("two"))
+    before = store.all()
+    with pytest.raises(error):
+        store.put_many({1: Task("changed"), **last})
+    assert store.all() == before
+    store.close()
+    assert open_store(Task, store_dir).all() == before
+
+
+def test_empty_batch_does_not_schedule_a_dump(open_store, store_dir):
+    store = open_store(Task, store_dir)
+    store.put_many({})
+    store.close()
+    assert not store.path.exists()
 
 
 def test_close_dumps_the_rows_and_reopening_recovers_them_with_their_next_id(

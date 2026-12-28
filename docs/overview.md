@@ -66,5 +66,5 @@ without adding a database to it.
 ## Upgrading to 2.0
 
 Use PyTypeHint 1.4 or newer. Typed rows can now contain datetimes and tuples
-of timestamps. Use Python values in add and put, including actual date objects.
+of timestamps. Use Python values on writes, including actual date objects.
 See [the file format](file.md) for numeric union tags and timezone handling.

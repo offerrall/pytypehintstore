@@ -1,4 +1,4 @@
-"""The dict a store is: ids, rows, and what the seven operations promise.
+"""The dict a store is: ids, rows, and what the operations promise.
 
 Nothing here waits for the file. Every store opens with a debounce long enough
 that the writer never wakes inside a test, so what these tests read is the
@@ -156,7 +156,7 @@ def test_threads_never_share_an_id(open_store, store_dir):
     assert len(store) == 160
 
 
-# ---- the seven operations --------------------------------------------------
+# ---- the operations --------------------------------------------------
 
 
 def test_get_answers_with_the_row_kept_under_the_id(store):
@@ -455,6 +455,7 @@ def test_no_operation_answers_after_close(store, store_dir, store_file):
         lambda: store.add(Task(title="late")),
         lambda: store.get(row_id),
         lambda: store.put(row_id, Task(title="late")),
+        lambda: store.put_many({}),
         lambda: store.remove(row_id),
         store.all,
         lambda: len(store),

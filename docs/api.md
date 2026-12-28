@@ -14,6 +14,7 @@ is how many rotated copies survive.
 | `add(obj) -> int` | Validates and stores a row; returns its new id. A rejected row does not spend an id. |
 | `get(row_id)` | The row under that id. `KeyError` if there is none. |
 | `put(row_id, obj)` | Validates and replaces the row under an existing id. `KeyError` if there is none. |
+| `put_many(updates)` | Replaces rows together from a mapping of existing ids to new rows. A missing id raises `KeyError`. An empty mapping does nothing. |
 | `remove(row_id)` | Takes the row out. `KeyError` if there is none. The id is not reused. |
 | `all() -> list[tuple[int, obj]]` | Every row, sorted by id. |
 | `len(store)` | How many rows. |
@@ -28,4 +29,4 @@ is how many rotated copies survive.
 | `StoreError` | An operation on a closed store, or a directory that is not one |
 
 Validation failures are not among them: `SchemaTypeError` and `SchemaValueError`
-travel out of `add` and `put` exactly as the core raised them.
+travel out of `add`, `put` and `put_many` exactly as the core raised them.

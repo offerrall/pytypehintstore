@@ -4,7 +4,7 @@ If a store opens, every row it holds was rebuilt through the schema you are
 holding right now. There is no such thing as a row from an older version: those
 live in an older file, under an older fingerprint.
 
-`add` and `put` accept a row by making the round trip it will make anyway — the
+`add`, `put` and `put_many` accept a row by making the round trip it will make anyway — the
 instance is encoded to its transport form and rebuilt through the schema — so
 what the store keeps always came out of the constructor and is known to survive
 the file.

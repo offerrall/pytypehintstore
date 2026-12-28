@@ -4,6 +4,21 @@ A write mutates the dict at once and marks the store unwritten. The writer
 thread dumps it `debounce` seconds later, and every write pushes that deadline
 back, so a burst costs one dump.
 
+To replace several rows in one store, pass their ids and new values together.
+
+```python
+tasks.put_many({
+    first: Task(title="Buy milk", done=True),
+    second: Task(title="Write the store", done=True),
+})
+```
+
+The store checks every id and validates every replacement before applying the
+batch. If any check fails, the rows and pending writes stay as they were.
+A single `all()` or dump sees the whole batch or none of it. Separate `get()`
+calls can fall on either side of the change. A successful batch schedules one
+write with the usual delay.
+
 The dump is atomic: the text goes to a `.part` file, is flushed and `fsync`ed,
 then replaces the real file with `os.replace`. The file goes from one whole JSON
 to the next, never a half of either. A failed dump leaves nothing of itself

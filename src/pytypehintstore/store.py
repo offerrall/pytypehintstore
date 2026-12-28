@@ -11,6 +11,7 @@ import re
 import shutil
 import threading
 import time
+from collections.abc import Mapping
 from pathlib import Path
 
 from pytypehint import SchemaTypeError, SchemaValueError, struct_of
@@ -110,14 +111,23 @@ class Store:
             return self._rows[row_id]
 
     def put(self, row_id: int, obj) -> None:
+        self.put_many({row_id: obj})
+
+    def put_many(self, updates: Mapping[int, object]) -> None:
+        """Replace existing rows together. A missing id or invalid row changes nothing."""
         with self._lock:
             self._open()
-            if row_id not in self._rows:
-                raise KeyError(row_id)
-            row, wire = self._accepted(obj)
-            self._rows[row_id] = row
-            self._wire[row_id] = wire
-            self._touch()
+            rows, wire = {}, {}
+            for row_id, obj in updates.items():
+                if row_id not in self._rows:
+                    raise KeyError(row_id)
+                rows[row_id], wire[row_id] = self._accepted(obj)
+
+            # Readers and the writer share this lock. Publish only after every row passed.
+            if rows:
+                self._rows.update(rows)
+                self._wire.update(wire)
+                self._touch()
 
     def remove(self, row_id: int) -> None:
         with self._lock:

@@ -25,6 +25,8 @@ tasks.get(row_id)                           # Task(title='Buy milk', done=False)
 tasks.close()
 ```
 
+Use `put_many({id: row, ...})` to replace several rows together. Every row must pass validation before any changes.
+
 The full documentation is at https://offerrall.github.io/pytypehintstore/.
 
 ## Documentation

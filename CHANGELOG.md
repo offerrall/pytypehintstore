@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.0 - 2026-12-28
+
+- Add `put_many(updates)` to replace existing rows together. A missing id or invalid row leaves the whole batch unchanged.
+
 ## 2.0.1 - 2026-12-26
 
 - Include the 2.0 upgrade notes in the documentation overview.
